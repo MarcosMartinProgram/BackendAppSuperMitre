@@ -127,9 +127,21 @@ router.post('/', async (req, res) => {
 
 router.get('/', async (req, res) => {
   try {
-    const { incluir_cliente = 'true', limite = 50 } = req.query;
+    const { incluir_cliente = 'true', limite = 50, id_ticket, desde, hasta } = req.query;
+    const { Op } = require('sequelize');
+
+    const where = {};
+    if (id_ticket) {
+      where.id_ticket = parseInt(id_ticket);
+    }
+    if (desde || hasta) {
+      where.fecha = {};
+      if (desde) where.fecha[Op.gte] = new Date(`${desde}T00:00:00`);
+      if (hasta) where.fecha[Op.lte] = new Date(`${hasta}T23:59:59.999`);
+    }
 
     const options = {
+      where,
       limit: parseInt(limite),
       order: [['fecha', 'DESC']]
     };
